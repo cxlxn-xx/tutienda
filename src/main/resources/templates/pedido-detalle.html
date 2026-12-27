@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedido')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:if="${pagado}" class="alert alert-success">
+        ¡Pago aprobado! Pedido confirmado <strong>#<span th:text="${pedido.id}"></span></strong>.
+    </div>
+    <div th:if="${pedido.estado.name() == 'PENDIENTE'}" class="alert alert-warning">
+        Este pedido está pendiente de pago.
+        <a th:href="@{/checkout/pago/{id}(id=${pedido.id})}">Completar pago →</a>
+    </div>
+
+    <h2 class="mb-3">Pedido #<span th:text="${pedido.id}"></span></h2>
+    <p><strong>Fecha:</strong>
+        <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span></p>
+    <p><strong>Estado:</strong>
+        <span th:replace="~{fragments/layout :: estadoBadge(${pedido.estado})}"></span></p>
+    <p><strong>Envío a:</strong> <span th:text="${pedido.direccionEnvio}"></span></p>
+
+    <table class="table mt-4">
+        <thead>
+        <tr>
+            <th>Producto</th><th>Talle</th><th>Color</th>
+            <th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${pedido.detalles}">
+            <td th:text="${d.producto.nombre}"></td>
+            <td th:text="${d.talle}"></td>
+            <td th:text="${d.color}"></td>
+            <td th:text="${d.cantidad}"></td>
+            <td th:text="'$ ' + ${#numbers.formatDecimal(d.precioUnitario, 1, 2)}"></td>
+            <td th:text="'$ ' + ${#numbers.formatDecimal(d.subtotal, 1, 2)}"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="5" class="text-end">Total:</th>
+            <th th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 2)}"></th>
+        </tr>
+        </tfoot>
+    </table>
+
+    <a class="btn btn-dark" th:href="@{/catalogo}">Seguir comprando</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

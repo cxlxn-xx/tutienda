@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi tienda')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width:820px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Datos de mi tienda</h2>
+        <a class="btn btn-outline-dark" th:href="@{/panel}">Volver al panel</a>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="alert alert-info">
+        <strong>Tu tienda pública:</strong>
+        <a th:href="@{/t/{slug}(slug=${tienda.slug})}" target="_blank"
+           th:text="${'/t/' + tienda.slug}"></a>
+        <br>
+        <strong>Plan:</strong> <span th:text="${tienda.plan}"></span>
+        <span th:if="${tienda.vencePlan != null}">
+            — vence <span th:text="${#temporals.format(tienda.vencePlan, 'dd/MM/yyyy')}"></span>
+        </span>
+    </div>
+
+    <form th:action="@{/panel/tienda}" method="post">
+        <div class="mb-3">
+            <label class="form-label">Nombre de la tienda</label>
+            <input name="nombre" class="form-control" required th:value="${tienda.nombre}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="3"
+                      th:text="${tienda.descripcion}"></textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label">WhatsApp (formato 549...)</label>
+                <input name="whatsapp" class="form-control" th:value="${tienda.whatsapp}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Instagram (usuario sin @)</label>
+                <input name="instagram" class="form-control" th:value="${tienda.instagram}">
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label">URL del logo</label>
+                <input name="logoUrl" class="form-control" th:value="${tienda.logoUrl}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">URL del banner</label>
+                <input name="bannerUrl" class="form-control" th:value="${tienda.bannerUrl}">
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Color de la tienda</label>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="color" name="colorPrimario" id="colorPrimario"
+                       class="form-control form-control-color"
+                       th:value="${tienda.colorPrimario != null ? tienda.colorPrimario : '#6366F1'}"
+                       title="Elegí un color">
+                <button type="button" class="btn btn-sm preset-color" data-color="#6366F1" style="background:#6366F1;color:#fff;border:none">Índigo</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#EC4899" style="background:#EC4899;color:#fff;border:none">Rosa</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#F97316" style="background:#F97316;color:#fff;border:none">Naranja</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#14B8A6" style="background:#14B8A6;color:#fff;border:none">Turquesa</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#8B5CF6" style="background:#8B5CF6;color:#fff;border:none">Violeta</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#0EA5E9" style="background:#0EA5E9;color:#fff;border:none">Celeste</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#22C55E" style="background:#22C55E;color:#fff;border:none">Verde</button>
+                <button type="button" class="btn btn-sm preset-color" data-color="#EF4444" style="background:#EF4444;color:#fff;border:none">Coral</button>
+            </div>
+            <small class="text-muted">Se aplica en botones, precios y detalles de tu vidriera.</small>
+        </div>
+
+        <button class="btn btn-dark">Guardar cambios</button>
+        <a class="btn btn-outline-secondary" th:href="@{/panel}">Cancelar</a>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script>
+    document.querySelectorAll('.preset-color').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById('colorPrimario');
+            if (input) input.value = btn.dataset.color;
+        });
+    });
+</script>
+</body>
+</html>

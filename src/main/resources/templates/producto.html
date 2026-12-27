@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${producto.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<style>
+    :root { --store-color: #6366F1; }
+    .store-btn { background: var(--store-color); color: #fff; font-weight: 600; border: none; }
+    .store-btn:hover { color: #fff; filter: brightness(1.08); }
+    .tt-price { color: var(--store-color); font-weight: 800; }
+    .store-badge { background: var(--store-color); color: #fff; text-decoration: none; }
+</style>
+
+<main class="container py-4"
+      th:style="|--store-color: ${tiendaActual != null and tiendaActual.colorPrimario != null ? tiendaActual.colorPrimario : '#6366F1'};|">
+
+    <a th:if="${tiendaActual != null}"
+       th:href="@{/t/{slug}(slug=${tiendaActual.slug})}"
+       class="btn btn-sm btn-link mb-3">← Volver a la tienda</a>
+    <a th:if="${tiendaActual == null}"
+       th:href="@{/}"
+       class="btn btn-sm btn-link mb-3">← Volver al inicio</a>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img th:src="${producto.imagenUrl}" class="img-fluid rounded shadow-sm" alt="">
+        </div>
+        <div class="col-md-6">
+            <h2 th:text="${producto.nombre}">Nombre</h2>
+            <p class="text-muted"
+               th:text="${producto.categoria != null ? producto.categoria.nombre : 'Sin categoría'}">Categoría</p>
+
+            <p class="mb-2" th:if="${producto.tienda != null}">
+                <a th:href="@{/t/{slug}(slug=${producto.tienda.slug})}"
+                   class="badge store-badge"
+                   th:text="'Tienda: ' + ${producto.tienda.nombre}">Tienda</a>
+            </p>
+
+            <h3 class="fw-bold tt-price"
+                th:text="${'$ ' + #numbers.formatDecimal(producto.precio, 1, 2)}">$ 0</h3>
+
+            <p th:text="${producto.descripcion}">Descripción</p>
+            <p><strong>Stock total:</strong> <span th:text="${producto.stockTotal}"></span></p>
+
+            <form th:action="${tiendaActual != null}
+                 ? @{/t/{slug}/carrito/agregar(slug=${tiendaActual.slug})}
+                 : @{/carrito/agregar}"
+                  method="post" class="row g-2 mt-3"
+                  th:if="${producto.disponible}">
+                <div class="col-md-7">
+                    <label class="form-label">Talle y color</label>
+                    <select name="varianteId" class="form-select" required>
+                        <option th:each="v : ${producto.variantesConStock}"
+                                th:value="${v.id}"
+                                th:text="${v.talle + ' — ' + v.color + '  ·  ' + v.stock + ' disponibles'}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" name="cantidad" class="form-control" value="1" min="1">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn store-btn w-100">
+                        <i class="bi bi-cart-plus"></i> Agregar
+                    </button>
+                </div>
+            </form>
+
+            <div th:if="${!producto.disponible}" class="alert alert-danger mt-3">
+                Producto sin stock
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

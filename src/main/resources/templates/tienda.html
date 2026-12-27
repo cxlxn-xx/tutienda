@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tiendaActual.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4"
+      th:style="|--store-color: ${tiendaActual.colorPrimario != null and !tiendaActual.colorPrimario.isBlank() ? tiendaActual.colorPrimario : '#6366F1'};|">
+
+    <style>
+        :root { --store-color: #6366F1; }
+
+        .store-hero {
+            border: 1px solid #eef2f7;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 .75rem 2rem rgba(15,23,42,.06);
+        }
+        .store-banner {
+            height: 230px;
+            background-size: cover;
+            background-position: center;
+            background-color: var(--store-color);
+            position: relative;
+        }
+        .store-banner::after {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.55) 100%);
+        }
+        .store-header {
+            padding: 0 1.5rem 1.5rem;
+            margin-top: -48px;
+            position: relative;
+            z-index: 2;
+        }
+        .store-logo {
+            width: 96px; height: 96px;
+            border-radius: 24px;
+            background-color: var(--store-color);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 4px solid #fff;
+            box-shadow: 0 .5rem 1.25rem rgba(15,23,42,.15);
+        }
+        .store-btn { background: var(--store-color); color: #fff; font-weight: 600; border: none; }
+        .store-btn:hover { color: #fff; filter: brightness(1.08); }
+        .store-btn-outline {
+            border: 1.5px solid var(--store-color); color: var(--store-color);
+            font-weight: 600; background: #fff;
+        }
+        .store-btn-outline:hover { background: var(--store-color); color: #fff; }
+        .tt-product-card {
+            border: 1px solid #eef2f7; border-radius: 1.1rem; overflow: hidden;
+            height: 100%; transition: .2s ease; background: #fff;
+        }
+        .tt-product-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.8rem rgba(15,23,42,.08); }
+        .tt-product-card img { height: 220px; width: 100%; object-fit: cover; transition: .3s ease; }
+        .tt-product-card:hover img { transform: scale(1.03); }
+        .tt-price { color: var(--store-color); font-weight: 800; }
+        .tt-chip { background: #f1f5f9; color: #475569; font-size: .75rem; padding: .25rem .55rem; border-radius: .5rem; }
+    </style>
+
+    <div th:if="${esDueno}"
+         class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div><strong>Estás viendo tu tienda.</strong> Así la ven tus clientes.</div>
+        <div class="d-flex gap-2">
+            <a class="btn store-btn btn-sm" th:href="@{/panel/productos/nuevo}">+ Nuevo producto</a>
+            <a class="btn store-btn-outline btn-sm" th:href="@{/panel/tienda}">⚙️ Administrar mi tienda</a>
+        </div>
+    </div>
+
+    <section class="store-hero mb-4"
+             th:with="bannerFinal=${tiendaActual.bannerUrl != null and !tiendaActual.bannerUrl.isBlank()
+                                 ? tiendaActual.bannerUrl
+                                 : 'https://picsum.photos/seed/' + tiendaActual.slug + '-banner/1200/400'}">
+        <div class="store-banner"
+             th:style="|background-image:url('${bannerFinal}');|"></div>
+
+        <div class="store-header"
+             th:with="logoFinal=${tiendaActual.logoUrl != null and !tiendaActual.logoUrl.isBlank()
+                                ? tiendaActual.logoUrl
+                                : '/img/logo-default.svg'}">
+            <div class="d-flex flex-wrap align-items-end gap-3">
+                <div class="store-logo"
+                     th:style="|background-image:url('${logoFinal}');|"></div>
+
+                <div class="flex-grow-1 pb-1">
+                    <h1 class="h3 fw-bold mb-1" th:text="${tiendaActual.nombre}">Tienda</h1>
+                    <p class="text-muted mb-0"
+                       th:text="${tiendaActual.descripcion != null and !tiendaActual.descripcion.isBlank()
+                                  ? tiendaActual.descripcion : 'Bienvenido a mi tienda'}"></p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 pb-1">
+                    <a class="btn store-btn-outline"
+                       th:if="${tiendaActual.whatsapp != null and !tiendaActual.whatsapp.isBlank()}"
+                       th:href="${'https://wa.me/' + tiendaActual.whatsapp.replaceAll('[^0-9]','')}"
+                       target="_blank"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                    <a class="btn store-btn-outline"
+                       th:if="${tiendaActual.instagram != null and !tiendaActual.instagram.isBlank()}"
+                       th:href="${'https://instagram.com/' + tiendaActual.instagram.replace('@','')}"
+                       target="_blank"><i class="bi bi-instagram"></i> Instagram</a>
+                    <a class="btn store-btn" th:href="@{/t/{slug}/carrito(slug=${tiendaActual.slug})}">
+                        <i class="bi bi-cart3"></i> Carrito
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <form method="get" th:action="@{/t/{slug}(slug=${tiendaActual.slug})}" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input name="q" class="form-control" placeholder="Buscar en esta tienda" th:value="${q}">
+        </div>
+        <div class="col-md-3">
+            <select name="categoria" class="form-select">
+                <option value="">Todas las categorías</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                        th:selected="${categoria != null and c.id == categoria}"></option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="talle" class="form-select">
+                <option value="">Talle</option>
+                <option th:each="t : ${talles}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == talle}"></option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn store-btn w-100">Filtrar</button>
+        </div>
+    </form>
+
+    <p class="text-muted">
+        <span th:text="${productos.totalElements}">0</span> productos en esta tienda
+    </p>
+
+    <div class="row g-4" th:if="${!productos.empty}">
+        <div class="col-6 col-md-4 col-lg-3" th:each="p : ${productos.content}">
+            <div class="tt-product-card">
+                <img th:src="${p.imagenUrl}" alt="">
+                <div class="p-3 d-flex flex-column" style="min-height:160px">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <h6 class="fw-bold mb-0" th:text="${p.nombre}">Nombre</h6>
+                        <span class="tt-chip" th:if="${p.categoria != null}"
+                              th:text="${p.categoria.nombre}">Cat</span>
+                    </div>
+                    <div class="tt-price fs-5 mt-auto mb-2"
+                         th:text="${'$ ' + #numbers.formatDecimal(p.precio, 1, 2)}">$ 0</div>
+                    <small class="d-block mb-2"
+                           th:class="${p.disponible ? 'text-success' : 'text-danger'}"
+                           th:text="${p.disponible ? 'Stock: ' + p.stockTotal : 'Sin stock'}"></small>
+                    <a class="btn store-btn-outline btn-sm"
+                       th:href="@{/t/{slug}/producto/{id}(slug=${tiendaActual.slug}, id=${p.id})}">Ver detalle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${productos.empty}" class="alert alert-light border mt-4">
+        Esta tienda no tiene productos para esos filtros.
+    </div>
+
+    <nav th:if="${productos.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${productos.first ? 'disabled' : ''}">
+                <a class="page-link"
+                   th:href="@{/t/{slug}(slug=${tiendaActual.slug}, q=${q}, categoria=${categoria}, talle=${talle}, page=${productos.number - 1})}">«</a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, productos.totalPages - 1)}"
+                th:classappend="${i == productos.number ? 'active' : ''}">
+                <a class="page-link"
+                   th:href="@{/t/{slug}(slug=${tiendaActual.slug}, q=${q}, categoria=${categoria}, talle=${talle}, page=${i})}"
+                   th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${productos.last ? 'disabled' : ''}">
+                <a class="page-link"
+                   th:href="@{/t/{slug}(slug=${tiendaActual.slug}, q=${q}, categoria=${categoria}, talle=${talle}, page=${productos.number + 1})}">»</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

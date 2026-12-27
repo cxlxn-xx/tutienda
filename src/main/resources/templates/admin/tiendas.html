@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin - Tiendas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Tiendas de la plataforma</h2>
+        <div>
+            <a class="btn btn-outline-dark" th:href="@{/admin/dashboard}">Dashboard</a>
+        </div>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <table class="table align-middle">
+        <thead>
+        <tr>
+            <th>#</th><th>Tienda</th><th>Slug</th><th>Dueño</th>
+            <th>Plan</th><th>Estado</th><th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${tiendas}">
+            <td th:text="${t.id}"></td>
+            <td th:text="${t.nombre}"></td>
+            <td>
+                <a th:href="@{/t/{slug}(slug=${t.slug})}" target="_blank"
+                   th:text="${'/t/' + t.slug}"></a>
+            </td>
+            <td>
+                <span th:text="${t.dueno.nombre}"></span><br>
+                <small class="text-muted" th:text="${t.dueno.email}"></small>
+            </td>
+            <td>
+                <form th:action="@{/admin/tiendas/{id}/plan(id=${t.id})}" method="post"
+                      class="d-flex gap-1">
+                    <select name="plan" class="form-select form-select-sm">
+                        <option th:each="pl : ${planes}" th:value="${pl}" th:text="${pl}"
+                                th:selected="${pl == t.plan}"></option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary">OK</button>
+                </form>
+            </td>
+            <td>
+                <span th:class="${t.activa ? 'badge bg-success' : 'badge bg-secondary'}"
+                      th:text="${t.activa ? 'ACTIVA' : 'INACTIVA'}"></span>
+            </td>
+            <td class="d-flex gap-1">
+                <form th:if="${t.activa}"
+                      th:action="@{/admin/tiendas/{id}/desactivar(id=${t.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-danger">Desactivar</button>
+                </form>
+                <form th:unless="${t.activa}"
+                      th:action="@{/admin/tiendas/{id}/activar(id=${t.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-success">Activar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

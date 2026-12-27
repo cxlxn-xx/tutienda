@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin - Suscripciones')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Solicitudes de suscripción</h2>
+        <a class="btn btn-outline-dark" th:href="@{/admin/dashboard}">Volver al dashboard</a>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary"
+           th:classappend="${estadoSeleccionado == null} ? 'active'"
+           th:href="@{/admin/suscripciones}">Todas</a>
+        <a class="btn btn-sm btn-outline-secondary"
+           th:classappend="${estadoSeleccionado != null and estadoSeleccionado.name() == 'PENDIENTE'} ? 'active'"
+           th:href="@{/admin/suscripciones(estado='PENDIENTE')}">Pendientes</a>
+        <a class="btn btn-sm btn-outline-secondary"
+           th:classappend="${estadoSeleccionado != null and estadoSeleccionado.name() == 'APROBADA'} ? 'active'"
+           th:href="@{/admin/suscripciones(estado='APROBADA')}">Aprobadas</a>
+        <a class="btn btn-sm btn-outline-secondary"
+           th:classappend="${estadoSeleccionado != null and estadoSeleccionado.name() == 'RECHAZADA'} ? 'active'"
+           th:href="@{/admin/suscripciones(estado='RECHAZADA')}">Rechazadas</a>
+    </div>
+
+    <div th:if="${solicitudes.isEmpty()}" class="alert alert-info">
+        No hay solicitudes para esos filtros.
+    </div>
+
+    <table th:unless="${solicitudes.isEmpty()}" class="table table-sm align-middle">
+        <thead>
+        <tr>
+            <th>#</th><th>Tienda</th><th>Plan</th><th>Comprobante</th>
+            <th>Comentario</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${solicitudes}">
+            <td th:text="${s.id}"></td>
+            <td>
+                <a th:href="@{/t/{slug}(slug=${s.tienda.slug})}" target="_blank"
+                   th:text="${s.tienda.nombre}"></a><br>
+                <small class="text-muted" th:text="${'/t/' + s.tienda.slug}"></small>
+            </td>
+            <td th:text="${s.planSolicitado}"></td>
+            <td>
+                <a th:if="${s.comprobanteUrl != null and !s.comprobanteUrl.isBlank()}"
+                   th:href="${s.comprobanteUrl}" target="_blank">Ver comprobante</a>
+                <span th:unless="${s.comprobanteUrl != null and !s.comprobanteUrl.isBlank()}"
+                      class="text-muted">—</span>
+            </td>
+            <td>
+                <span th:if="${s.comentario != null}" th:text="${s.comentario}"></span>
+                <span th:unless="${s.comentario != null}" class="text-muted">—</span>
+            </td>
+            <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${s.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' :
+                                       s.estado.name() == 'APROBADA'  ? 'bg-success' : 'bg-secondary'}"
+                      th:text="${s.estado}"></span>
+            </td>
+            <td>
+                <form th:if="${s.estado.name() == 'PENDIENTE'}"
+                      th:action="@{/admin/suscripciones/{id}/aprobar(id=${s.id})}"
+                      method="post" class="d-inline">
+                    <button class="btn btn-sm btn-success">Aprobar</button>
+                </form>
+                <form th:if="${s.estado.name() == 'PENDIENTE'}"
+                      th:action="@{/admin/suscripciones/{id}/rechazar(id=${s.id})}"
+                      method="post" class="d-inline-flex gap-1">
+                    <input name="motivo" class="form-control form-control-sm"
+                           placeholder="motivo (opcional)" style="max-width:170px">
+                    <button class="btn btn-sm btn-outline-danger">Rechazar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

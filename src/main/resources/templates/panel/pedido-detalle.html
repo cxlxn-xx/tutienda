@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedido - ' + ${tienda.nombre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <a class="btn btn-sm btn-link mb-3" th:href="@{/panel/pedidos}">← Volver a pedidos</a>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Pedido #<span th:text="${pedido.id}"></span></h2>
+        <span th:replace="~{fragments/layout :: estadoBadge(${pedido.estado})}"></span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="card mb-3"><div class="card-body">
+                <p class="mb-1"><strong>Fecha:</strong>
+                    <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <p class="mb-1"><strong>Cliente:</strong>
+                    <span th:text="${pedido.nombreCompleto != null ? pedido.nombreCompleto : pedido.usuario.nombre}"></span>
+                    (<span th:text="${pedido.usuario.email}"></span>)</p>
+                <p class="mb-1"><strong>Teléfono:</strong> <span th:text="${pedido.telefono}"></span></p>
+                <p class="mb-0"><strong>Envío:</strong>
+                    <span th:text="${pedido.direccionEnvio}"></span>
+                    <span th:if="${pedido.ciudad != null}">
+                        , <span th:text="${pedido.ciudad}"></span>
+                        (<span th:text="${pedido.provincia}"></span>)
+                    </span>
+                </p>
+                <p th:if="${pedido.notasEnvio != null and !pedido.notasEnvio.isBlank()}"
+                   class="mb-0 mt-1"><strong>Notas:</strong>
+                    <span th:text="${pedido.notasEnvio}"></span></p>
+            </div></div>
+
+            <table class="table">
+                <thead><tr><th>Producto</th><th>Talle</th><th>Color</th>
+                    <th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${pedido.detalles}">
+                    <td th:text="${d.producto.nombre}"></td>
+                    <td th:text="${d.talle}"></td>
+                    <td th:text="${d.color}"></td>
+                    <td th:text="${d.cantidad}"></td>
+                    <td th:text="${'$ ' + #numbers.formatDecimal(d.precioUnitario, 1, 2)}"></td>
+                    <td th:text="${'$ ' + #numbers.formatDecimal(d.subtotal, 1, 2)}"></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr><th colspan="5" class="text-end">Total:</th>
+                    <th th:text="${'$ ' + #numbers.formatDecimal(pedido.total, 1, 2)}"></th></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Cambiar estado</div>
+                <div class="card-body d-grid gap-2">
+                    <form th:if="${pedido.estado.name() == 'PENDIENTE'}"
+                          th:action="@{/panel/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                        <input type="hidden" name="estado" value="CONFIRMADO">
+                        <button class="btn btn-success w-100">✓ Confirmar pago</button>
+                    </form>
+                    <form th:if="${pedido.estado.name() == 'PENDIENTE'}"
+                          th:action="@{/panel/pedidos/{id}/estado(id=${pedido.id})}" method="post"
+                          onsubmit="return confirm('¿Cancelar este pedido?')">
+                        <input type="hidden" name="estado" value="CANCELADO">
+                        <button class="btn btn-outline-danger w-100">✕ Cancelar</button>
+                    </form>
+                    <form th:if="${pedido.estado.name() == 'CONFIRMADO'}"
+                          th:action="@{/panel/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                        <input type="hidden" name="estado" value="ENVIADO">
+                        <button class="btn btn-primary w-100">🚚 Marcar como enviado</button>
+                    </form>
+                    <form th:if="${pedido.estado.name() == 'CONFIRMADO'}"
+                          th:action="@{/panel/pedidos/{id}/estado(id=${pedido.id})}" method="post"
+                          onsubmit="return confirm('Cancelar repone el stock. ¿Continuar?')">
+                        <input type="hidden" name="estado" value="CANCELADO">
+                        <button class="btn btn-outline-danger w-100">✕ Cancelar y reponer stock</button>
+                    </form>
+                    <div th:if="${pedido.estado.name() == 'ENVIADO'}" class="alert alert-primary mb-0">
+                        Pedido enviado. No admite más cambios.
+                    </div>
+                    <div th:if="${pedido.estado.name() == 'CANCELADO'}" class="alert alert-secondary mb-0">
+                        Pedido cancelado.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

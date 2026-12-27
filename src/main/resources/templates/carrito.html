@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tiendaActual != null ? 'Carrito - ' + tiendaActual.nombre : 'Carrito'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">
+            Carrito<span th:if="${tiendaActual != null}"> — <span th:text="${tiendaActual.nombre}"></span></span>
+        </h2>
+        <a class="btn btn-outline-dark"
+           th:href="@{${tiendaActual != null ? '/t/' + tiendaActual.slug : '/'}}">← Seguir comprando</a>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div th:if="${items.isEmpty()}" class="alert alert-info">
+        Tu carrito está vacío.
+        <a th:href="@{${tiendaActual != null ? '/t/' + tiendaActual.slug : '/'}}">Ir a comprar</a>
+    </div>
+
+    <div th:unless="${items.isEmpty()}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Producto</th><th>Talle / Color</th><th>Precio</th>
+                <th style="width:160px">Cantidad</th><th>Subtotal</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <img th:src="${item.producto.imagenUrl}" width="50" height="60"
+                             style="object-fit:cover" class="rounded" alt="">
+                        <span th:text="${item.producto.nombre}">Producto</span>
+                    </div>
+                </td>
+                <td><span th:text="${item.variante.talle + ' — ' + item.variante.color}"></span></td>
+                <td th:text="${'$ ' + #numbers.formatDecimal(item.producto.precio, 1, 2)}">$ 0</td>
+                <td>
+                    <form th:action="@{${tiendaActual != null ? '/t/' + tiendaActual.slug + '/carrito/actualizar' : '/carrito/actualizar'}}"
+                          method="post" class="d-flex gap-1">
+                        <input type="hidden" name="varianteId" th:value="${item.variante.id}">
+                        <input type="number" name="cantidad" class="form-control form-control-sm"
+                               th:value="${item.cantidad}" min="1" th:max="${item.variante.stock}">
+                        <button class="btn btn-sm btn-outline-secondary">OK</button>
+                    </form>
+                </td>
+                <td th:text="${'$ ' + #numbers.formatDecimal(item.subtotal, 1, 2)}">$ 0</td>
+                <td>
+                    <form th:action="@{${tiendaActual != null ? '/t/' + tiendaActual.slug + '/carrito/eliminar' : '/carrito/eliminar'}}"
+                          method="post">
+                        <input type="hidden" name="varianteId" th:value="${item.variante.id}">
+                        <button class="btn btn-sm btn-outline-danger">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <th colspan="4" class="text-end">Total:</th>
+                <th th:text="${'$ ' + #numbers.formatDecimal(total, 1, 2)}">$ 0</th>
+                <th></th>
+            </tr>
+            </tfoot>
+        </table>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Paso 1 — Datos de envío</h5>
+                <form th:action="@{${tiendaActual != null ? '/t/' + tiendaActual.slug + '/checkout' : '/checkout'}}"
+                      method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre y apellido</label>
+                        <input name="nombreCompleto" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Teléfono</label>
+                        <input name="telefono" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email de contacto</label>
+                        <input type="email" name="emailContacto" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Provincia</label>
+                        <input name="provincia" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Ciudad</label>
+                        <input name="ciudad" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Código postal</label>
+                        <input name="codigoPostal" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Dirección de envío completa</label>
+                        <input name="direccionEnvio" class="form-control" required
+                               placeholder="Calle, número, piso/depto, barrio">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notas de envío (opcional)</label>
+                        <textarea name="notasEnvio" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12 d-flex justify-content-between">
+                        <a class="btn btn-outline-secondary"
+                           th:href="@{${tiendaActual != null ? '/t/' + tiendaActual.slug : '/'}}">← Seguir comprando</a>
+                        <button class="btn btn-success">Ir a pagar →</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

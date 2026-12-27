@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin - Productos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Administración — Productos</h2>
+        <div>
+            <a class="btn btn-outline-dark" th:href="@{/admin/pedidos}">Ver pedidos</a>
+            <a class="btn btn-dark" th:href="@{/admin/productos/nuevo}">+ Nuevo producto</a>
+        </div>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th>
+            <th>Variantes</th><th>Precio</th><th>Stock</th><th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${productos}">
+            <td th:text="${p.id}"></td>
+            <td><img th:src="${p.imagenUrl}" width="40" height="50"
+                     style="object-fit:cover" alt=""></td>
+            <td th:text="${p.nombre}"></td>
+            <td th:text="${p.categoria != null ? p.categoria.nombre : 'Sin categoría'}"></td>
+            <td>
+                <span class="badge bg-light text-dark border me-1"
+                      th:each="v : ${p.variantes}"
+                      th:text="${v.talle + '/' + v.color + ' (' + v.stock + ')'}"></span>
+            </td>
+            <td th:text="${'$ ' + #numbers.formatDecimal(p.precio, 1, 2)}"></td>
+            <td th:text="${p.stockTotal}"></td>
+            <td class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/admin/productos/{id}/editar(id=${p.id})}">Editar</a>
+                <form th:action="@{/admin/productos/{id}/eliminar(id=${p.id})}" method="post"
+                      onsubmit="return confirm('¿Eliminar este producto?')">
+                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

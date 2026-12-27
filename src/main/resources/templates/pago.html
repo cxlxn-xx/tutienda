@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${tiendaActual != null ? 'Pago - ' + tiendaActual.nombre : 'Pago'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width:900px">
+    <h2 class="mb-4">
+        Paso 2 — Pago<span th:if="${tiendaActual != null}"> en <span th:text="${tiendaActual.nombre}"></span></span>
+    </h2>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Pedido #<span th:text="${pedido.id}"></span></h5>
+                    <p class="mb-1"><strong>Cliente:</strong>
+                        <span th:text="${pedido.nombreCompleto != null ? pedido.nombreCompleto : pedido.usuario.nombre}"></span></p>
+                    <p class="mb-1"><strong>Teléfono:</strong> <span th:text="${pedido.telefono}"></span></p>
+                    <p class="mb-1"><strong>Envío:</strong> <span th:text="${pedido.direccionEnvio}"></span></p>
+                    <p class="mb-1">
+                        <span th:text="${pedido.ciudad}"></span>,
+                        <span th:text="${pedido.provincia}"></span>
+                        (<span th:text="${pedido.codigoPostal}"></span>)
+                    </p>
+                    <hr>
+                    <table class="table table-sm mb-0">
+                        <tr th:each="d : ${pedido.detalles}">
+                            <td>
+                                <span th:text="${d.producto.nombre}"></span><br>
+                                <small class="text-muted"
+                                       th:text="${d.talle + ' — ' + d.color + ' × ' + d.cantidad}"></small>
+                            </td>
+                            <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(d.subtotal, 1, 2)}"></td>
+                        </tr>
+                        <tr>
+                            <th>Total</th>
+                            <th class="text-end" th:text="${'$ ' + #numbers.formatDecimal(pedido.total, 1, 2)}"></th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <form th:action="@{${tiendaActual != null ? '/t/' + tiendaActual.slug + '/checkout/pago/' + pedido.id + '/cancelar' : '/checkout/pago/' + pedido.id + '/cancelar'}}"
+                  method="post" class="mt-2">
+                <button class="btn btn-outline-secondary btn-sm w-100"
+                        onclick="return confirm('¿Cancelar el pedido?')">Cancelar pedido</button>
+            </form>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card mb-3">
+                <div class="card-header">Tarjeta (simulada)</div>
+                <div class="card-body">
+                    <form th:action="@{${tiendaActual != null ? '/t/' + tiendaActual.slug + '/checkout/pago/' + pedido.id : '/checkout/pago/' + pedido.id}}"
+                          method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Número de tarjeta</label>
+                            <input name="numeroTarjeta" class="form-control" required
+                                   value="4111 1111 1111 1111" maxlength="19" pattern="[0-9 ]{15,19}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Titular</label>
+                            <input name="titular" class="form-control" required value="Cliente Demo">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Vencimiento</label>
+                                <input name="vencimiento" class="form-control" required value="12/30" maxlength="5">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">CVV</label>
+                                <input name="cvv" class="form-control" required value="123" maxlength="4" pattern="[0-9]{3,4}">
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100">Pagar con tarjeta</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" th:if="${whatsappUrl != null}">
+                <div class="card-header">Transferencia bancaria</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Alias:</strong> <span th:text="${transferenciaAlias}"></span></p>
+                    <p class="mb-1"><strong>CBU:</strong> <span th:text="${transferenciaCbu}"></span></p>
+                    <p class="mb-1"><strong>Titular:</strong> <span th:text="${transferenciaTitular}"></span></p>
+                    <p class="text-muted small mt-2">
+                        Realizá la transferencia y enviá el comprobante por WhatsApp al vendedor.
+                    </p>
+                    <a class="btn btn-success w-100" th:href="${whatsappUrl}" target="_blank">
+                        Enviar comprobante por WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

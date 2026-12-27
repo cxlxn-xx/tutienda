@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Planes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Planes de Tutienda</h1>
+        <p class="text-muted">Empezá gratis y crecé cuando lo necesites.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold">Free</h4>
+                    <div class="display-6 fw-bold mb-2">$0</div>
+                    <p class="text-muted small">Para arrancar y probar.</p>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Hasta 10 productos</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Tu tienda en /t/tu-slug</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Pedidos por WhatsApp</li>
+                    </ul>
+                    <a th:if="${miTienda == null}" class="btn btn-outline-dark w-100"
+                       th:href="@{/registro-vendedor}">Crear tienda gratis</a>
+                    <a th:if="${miTienda != null}" class="btn btn-outline-secondary w-100 disabled"
+                       href="#">Plan actual o inferior</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-primary shadow">
+                <div class="card-body p-4">
+                    <span class="badge bg-primary mb-2">Más elegido</span>
+                    <h4 class="fw-bold">Básico</h4>
+                    <div class="display-6 fw-bold mb-2">$4.900<span class="fs-6 text-muted">/mes</span></div>
+                    <p class="text-muted small">Para vender en serio.</p>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Hasta 50 productos</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Todo lo del plan Free</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Colores y logo personalizados</li>
+                    </ul>
+                    <a th:if="${miTienda != null}" class="btn btn-dark w-100"
+                       th:href="@{/panel/suscripcion}">Mejorar mi plan</a>
+                    <a th:if="${miTienda == null}" class="btn btn-outline-dark w-100"
+                       th:href="@{/registro-vendedor}">Crear tienda primero</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold">Pro</h4>
+                    <div class="display-6 fw-bold mb-2">$9.900<span class="fs-6 text-muted">/mes</span></div>
+                    <p class="text-muted small">Sin límites.</p>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Productos ilimitados</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Todo lo del plan Básico</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-1"></i> Prioridad en soporte</li>
+                    </ul>
+                    <a th:if="${miTienda != null}" class="btn btn-dark w-100"
+                       th:href="@{/panel/suscripcion}">Mejorar mi plan</a>
+                    <a th:if="${miTienda == null}" class="btn btn-outline-dark w-100"
+                       th:href="@{/registro-vendedor}">Crear tienda primero</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-center text-muted small mt-4">
+        Los pagos de suscripción se acreditan manualmente desde el panel de administración (próximamente link de pago).
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

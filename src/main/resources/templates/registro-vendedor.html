@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vendé tu tienda')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5" style="max-width:680px">
+    <h2 class="mb-2">Creá tu tienda gratis</h2>
+    <p class="text-muted mb-4">
+        Vendé tus productos con tu propia página, sin comisiones y con tu WhatsApp.
+    </p>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <form th:action="@{/registro-vendedor}" th:object="${form}" method="post">
+        <h5 class="mb-3">1. Tu cuenta</h5>
+        <div class="mb-3">
+            <label class="form-label">Nombre y apellido</label>
+            <input class="form-control" th:field="*{nombre}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}"
+                 th:errors="*{nombre}"></div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" th:field="*{email}">
+                <div class="text-danger small" th:if="${#fields.hasErrors('email')}"
+                     th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-control" th:field="*{password}">
+                <div class="text-danger small" th:if="${#fields.hasErrors('password')}"
+                     th:errors="*{password}"></div>
+            </div>
+        </div>
+
+        <h5 class="mb-3">2. Tu tienda</h5>
+        <div class="mb-3">
+            <label class="form-label">Nombre de la tienda</label>
+            <input class="form-control" th:field="*{nombreTienda}">
+            <div class="text-danger small" th:if="${#fields.hasErrors('nombreTienda')}"
+                 th:errors="*{nombreTienda}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">URL (slug)</label>
+            <div class="input-group">
+                <span class="input-group-text">/t/</span>
+                <input class="form-control" th:field="*{slug}" placeholder="mi-emprendimiento">
+            </div>
+            <small class="text-muted">
+                Solo minúsculas, números y guiones. Ej: <code>moda-juan</code>.
+            </small>
+            <div class="text-danger small" th:if="${#fields.hasErrors('slug')}"
+                 th:errors="*{slug}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-control" rows="2" th:field="*{descripcion}"></textarea>
+        </div>
+        <div class="mb-4">
+            <label class="form-label">WhatsApp del vendedor (formato 549...)</label>
+            <input class="form-control" th:field="*{whatsapp}" placeholder="5491112345678">
+        </div>
+
+        <button class="btn btn-dark w-100">Crear mi tienda</button>
+    </form>
+
+    <p class="mt-3 text-center">
+        ¿Ya tenés cuenta? <a th:href="@{/login}">Iniciá sesión</a>
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

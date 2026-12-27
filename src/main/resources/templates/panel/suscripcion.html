@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi suscripción')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Mi suscripción</h2>
+        <a class="btn btn-outline-dark" th:href="@{/panel}">Volver al panel</a>
+    </div>
+
+    <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-1">Plan actual: <span th:text="${tienda.plan}"></span></h5>
+            <p class="mb-1" th:if="${tienda.vencePlan != null}">
+                Vence: <span th:text="${#temporals.format(tienda.vencePlan, 'dd/MM/yyyy HH:mm')}"></span>
+            </p>
+            <p class="mb-0 text-muted" th:if="${tienda.plan.esIlimitado()}">Productos ilimitados.</p>
+            <p class="mb-0 text-muted" th:unless="${tienda.plan.esIlimitado()}">
+                Hasta <span th:text="${tienda.plan.maxProductos()}"></span> productos.
+            </p>
+        </div>
+    </div>
+
+    <div th:if="${solicitudPendiente != null}" class="alert alert-warning">
+        <strong>Solicitud pendiente:</strong>
+        plan <span th:text="${solicitudPendiente.planSolicitado}"></span>
+        enviada el <span th:text="${#temporals.format(solicitudPendiente.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></span>.
+        El admin la va a revisar pronto.
+    </div>
+
+    <div th:if="${solicitudPendiente == null}" class="card mb-4">
+        <div class="card-body">
+            <h5>Solicitar mejora de plan</h5>
+            <p class="text-muted small">
+                Hacé la transferencia por el total y pegá acá el link del comprobante.
+                El admin va a activar el plan y extender el vencimiento por 30 días.
+            </p>
+            <form th:action="@{/panel/suscripcion}" method="post" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Plan</label>
+                    <select name="plan" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="BASICO">Básico — $4.900/mes · hasta 50 productos</option>
+                        <option value="PRO">Pro — $9.900/mes · ilimitado</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">URL del comprobante (opcional)</label>
+                    <input name="comprobanteUrl" class="form-control" placeholder="https://...">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Comentario (opcional)</label>
+                    <textarea name="comentario" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-dark">Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h5>Historial de solicitudes</h5>
+    <div th:if="${solicitudes == null or solicitudes.isEmpty()}" class="text-muted">
+        Todavía no enviaste solicitudes.
+    </div>
+    <table th:if="${solicitudes != null and !solicitudes.isEmpty()}" class="table table-sm align-middle">
+        <thead>
+        <tr><th>Fecha</th><th>Plan</th><th>Estado</th><th>Resolución</th><th>Motivo rechazo</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${solicitudes}">
+            <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${s.planSolicitado}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${s.estado.name() == 'PENDIENTE' ? 'bg-warning text-dark' :
+                                       s.estado.name() == 'APROBADA'  ? 'bg-success' : 'bg-secondary'}"
+                      th:text="${s.estado}"></span>
+            </td>
+            <td th:text="${s.fechaResolucion != null ? #temporals.format(s.fechaResolucion, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+            <td th:text="${s.motivoRechazo != null ? s.motivoRechazo : '-'}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

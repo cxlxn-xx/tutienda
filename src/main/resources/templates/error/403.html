@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5 text-center">
+    <h1 class="display-1 fw-bold">403</h1>
+    <p class="lead">No tenés permiso para entrar acá.</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        <a class="btn btn-dark" th:href="@{/}">Ir al inicio</a>
+        <a th:if="${miTienda != null}" class="btn btn-outline-dark" th:href="@{/panel}">Mi panel</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

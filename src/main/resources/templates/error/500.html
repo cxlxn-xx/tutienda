@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error del servidor')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5 text-center">
+    <h1 class="display-1 fw-bold">500</h1>
+    <p class="lead">Ocurrió un error en el servidor. Intentá de nuevo en unos minutos.</p>
+    <a class="btn btn-dark mt-3" th:href="@{/}">Ir al inicio</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

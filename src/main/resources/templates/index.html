@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<style>
+    /* ===== Tutienda · Landing ===== */
+    .tt-home { overflow-x: hidden; }
+
+    /* Hero */
+    .tt-hero {
+        position: relative;
+        padding: 5rem 0 6rem;
+        background:
+                radial-gradient(1000px 500px at 15% 0%, rgba(99,102,241,.18), transparent 60%),
+                radial-gradient(900px 500px at 90% 20%, rgba(236,72,153,.16), transparent 60%),
+                linear-gradient(180deg, #FFFFFF 0%, #F7F7FF 100%);
+        border-bottom: 1px solid #EEF2F7;
+        overflow: hidden;
+    }
+    .tt-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: .55;
+        pointer-events: none;
+        animation: ttFloat 12s ease-in-out infinite alternate;
+    }
+    .tt-orb.a { width: 320px; height: 320px; background: #A855F7; top: -80px; left: -60px; }
+    .tt-orb.b { width: 280px; height: 280px; background: #EC4899; bottom: -100px; right: -40px; animation-delay: 2s; }
+    .tt-orb.c { width: 220px; height: 220px; background: #22D3EE; top: 40%; left: 55%; opacity: .35; animation-delay: 4s; }
+    @keyframes ttFloat {
+        from { transform: translate3d(0,0,0) scale(1); }
+        to   { transform: translate3d(20px,-30px,0) scale(1.08); }
+    }
+
+    .tt-eyebrow {
+        display: inline-flex; align-items: center; gap: .5rem;
+        padding: .4rem .9rem;
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 999px;
+        font-size: .82rem; font-weight: 600; color: #4F46E5;
+        box-shadow: 0 6px 20px rgba(99,102,241,.12);
+    }
+    .tt-eyebrow .dot {
+        width: 8px; height: 8px; border-radius: 50%; background: #22C55E;
+        box-shadow: 0 0 0 4px rgba(34,197,94,.18);
+    }
+    .tt-title {
+        font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        color: #0F172A;
+    }
+    .tt-title .grad {
+        background: linear-gradient(90deg, #6366F1 0%, #A855F7 50%, #EC4899 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    .tt-lead { color: #64748B; font-size: 1.12rem; max-width: 46ch; }
+
+    .tt-cta-main {
+        background: linear-gradient(90deg, #6366F1, #A855F7 55%, #EC4899);
+        border: none; color: #fff; font-weight: 700;
+        border-radius: .9rem;
+        padding: .9rem 1.5rem;
+        box-shadow: 0 12px 30px rgba(139,92,246,.35);
+        transition: .2s ease;
+    }
+    .tt-cta-main:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 16px 36px rgba(139,92,246,.45); }
+    .tt-cta-ghost {
+        border: 1.5px solid #0F172A; color: #0F172A; font-weight: 600;
+        border-radius: .9rem; padding: .9rem 1.5rem; background: #fff;
+        transition: .2s ease;
+    }
+    .tt-cta-ghost:hover { background: #0F172A; color: #fff; }
+
+    .tt-checks { display:flex; flex-wrap:wrap; gap: 1rem 1.4rem; color:#475569; font-size:.9rem; }
+    .tt-checks i { color:#16A34A; margin-right:.35rem; }
+
+    /* Floating preview cards (hero visual) */
+    .tt-stage { position: relative; height: 440px; }
+    .tt-float-card {
+        position: absolute;
+        background: #fff;
+        border-radius: 1.1rem;
+        border: 1px solid #EEF2F7;
+        box-shadow: 0 18px 40px rgba(15,23,42,.10);
+        padding: .65rem;
+        width: 215px;
+        animation: ttCardFloat 6s ease-in-out infinite;
+    }
+    .tt-float-card .thumb-img {
+        width: 100%; height: 115px;
+        object-fit: cover;
+        border-radius: .7rem;
+        margin-bottom: .55rem;
+        display: block;
+    }
+    .tt-float-card .name { font-weight: 700; font-size: .9rem; color:#0F172A; padding: 0 .25rem; }
+    .tt-float-card .price { color: #EC4899; font-weight: 800; font-size: .85rem; padding: 0 .25rem .25rem; }
+    .tt-float-card.one { top: 10px; left: 10px; --rot: -6deg; animation-delay: 0s; }
+    .tt-float-card.two { top: 130px; right: 0; --rot: 5deg; animation-delay: 1.2s; }
+    .tt-float-card.three { bottom: 10px; left: 60px; --rot: 3deg; animation-delay: 2.4s; }
+    @keyframes ttCardFloat {
+        0%,100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+        50%     { transform: translateY(-14px) rotate(var(--rot, 0deg)); }
+    }
+
+    /* Stats bar */
+    .tt-stats {
+        position: relative;
+        z-index: 2;                     /* <-- clave para que no la tape el hero */
+        margin-top: -2.6rem;
+        background: #fff;
+        border: 1px solid #EEF2F7;
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 40px rgba(15,23,42,.08);
+        padding: 1.4rem 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        text-align: center;
+    }
+    .tt-stats .num { font-size: 1.7rem; font-weight: 800; color:#0F172A; letter-spacing: -0.02em; line-height: 1.1; }
+    .tt-stats .lbl { font-size: .78rem; color:#64748B; text-transform: uppercase; letter-spacing: .08em; margin-top: .2rem; }
+
+    /* Section headers */
+    .tt-section { padding: 5rem 0; }
+    .tt-kicker {
+        display:inline-block; padding: .35rem .8rem; border-radius: 999px;
+        background: #EEF2FF; color:#4F46E5; font-weight:700; font-size:.78rem;
+        text-transform: uppercase; letter-spacing: .08em;
+    }
+    .tt-h2 { font-weight: 800; letter-spacing: -0.02em; color:#0F172A; }
+    .tt-sub { color:#64748B; max-width: 55ch; margin: 0 auto; }
+
+    /* Bento features */
+    .bento {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1.1rem;
+    }
+    .bento-card {
+        background: #fff;
+        border: 1px solid #EEF2F7;
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: .25s ease;
+    }
+    .bento-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15,23,42,.08); }
+    .bento-card .ico {
+        width: 46px; height: 46px; border-radius: 14px;
+        display:inline-flex; align-items:center; justify-content:center;
+        font-size: 1.35rem;
+        margin-bottom: 1rem;
+    }
+    .bento-card h5 { font-weight: 800; color:#0F172A; margin-bottom: .35rem; }
+    .bento-card p { color:#64748B; font-size:.92rem; margin:0; }
+    .bento-card.wide { grid-column: span 3; }
+    .bento-card.small { grid-column: span 2; }
+    .bento-card.featured {
+        background: linear-gradient(135deg, #6366F1 0%, #A855F7 55%, #EC4899 100%);
+        color: #fff; border: none;
+    }
+    .bento-card.featured h5, .bento-card.featured p { color: #fff; }
+    .bento-card.featured .ico { background: rgba(255,255,255,.2); color:#fff; }
+    .bento-card.featured::after {
+        content:""; position:absolute; right:-40px; bottom:-40px;
+        width: 180px; height: 180px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,.25), transparent 70%);
+    }
+    .ico.i1 { background:#EEF2FF; color:#4F46E5; }
+    .ico.i2 { background:#FCE7F3; color:#DB2777; }
+    .ico.i3 { background:#ECFDF5; color:#059669; }
+    .ico.i4 { background:#FEF3C7; color:#D97706; }
+    .ico.i5 { background:#E0F2FE; color:#0284C7; }
+
+    /* Steps */
+    .tt-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; position: relative; }
+    .tt-steps::before {
+        content:""; position:absolute; top: 26px; left: 12%; right: 12%; height: 2px;
+        background: linear-gradient(90deg, #6366F1, #A855F7, #EC4899);
+        opacity: .35;
+        z-index: 0;
+    }
+    .step {
+        position: relative; z-index: 1; background: #fff;
+        border: 1px solid #EEF2F7; border-radius: 1.25rem; padding: 1.5rem;
+        transition:.25s ease;
+    }
+    .step:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15,23,42,.08); }
+    .step .n {
+        width: 52px; height: 52px; border-radius: 16px;
+        background: linear-gradient(135deg, #6366F1, #EC4899);
+        color:#fff; font-weight:800; font-size:1.35rem;
+        display:flex; align-items:center; justify-content:center;
+        margin-bottom: 1rem;
+        box-shadow: 0 10px 24px rgba(99,102,241,.35);
+    }
+    .step h6 { font-weight: 800; color:#0F172A; }
+    .step p { color:#64748B; margin:0; font-size:.92rem; }
+
+    /* Store cards */
+    .store-tile {
+        display: block; text-decoration: none; color: inherit;
+        background:#fff; border:1px solid #EEF2F7; border-radius: 1.25rem;
+        padding: 1.1rem; transition: .25s ease; height: 100%;
+        position: relative; overflow: hidden;
+    }
+    .store-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15,23,42,.08); color: inherit; }
+    .store-tile .avatar {
+        width: 54px; height: 54px; border-radius: 16px;
+        display:flex; align-items:center; justify-content:center;
+        color:#fff; font-weight: 800; font-size: 1.2rem;
+        margin-bottom: .85rem;
+        box-shadow: 0 8px 20px rgba(15,23,42,.12);
+    }
+    .store-tile h6 { font-weight:800; margin-bottom:.25rem; color:#0F172A; }
+    .store-tile .desc { color:#64748B; font-size:.85rem; margin-bottom:.65rem; min-height: 2.4em; }
+    .store-tile .slug {
+        display: inline-block; font-size:.8rem; font-weight: 600;
+        color: #6366F1; background:#EEF2FF; padding: .2rem .55rem; border-radius:.5rem;
+    }
+    .store-tile .arrow {
+        position:absolute; top: 1.1rem; right: 1.1rem;
+        color:#94A3B8; transition:.2s ease;
+    }
+    .store-tile:hover .arrow { color:#6366F1; transform: translateX(3px); }
+
+    /* FAQ */
+    .faq-wrap { max-width: 820px; margin: 0 auto; }
+    .faq-wrap .accordion-item { border-radius: 1rem !important; border: 1px solid #EEF2F7; margin-bottom: .75rem; overflow: hidden; }
+    .faq-wrap .accordion-button { font-weight: 700; color:#0F172A; }
+    .faq-wrap .accordion-button:not(.collapsed) { background:#EEF2FF; color:#4F46E5; box-shadow: none; }
+
+    /* Final CTA band */
+    .tt-band {
+        border-radius: 1.5rem;
+        background: linear-gradient(135deg, #6366F1 0%, #A855F7 55%, #EC4899 100%);
+        color: #fff; padding: 3rem;
+        position: relative; overflow: hidden;
+    }
+    .tt-band::before {
+        content:""; position:absolute; right:-80px; top:-80px; width: 320px; height: 320px;
+        background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%);
+    }
+    .tt-band h3 { font-weight: 800; letter-spacing: -0.02em; }
+    .tt-band .btn-light { border-radius: .9rem; font-weight: 700; }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+        .tt-stage { height: 400px; margin-top: 2rem; }
+        .bento-card.wide, .bento-card.small { grid-column: span 6; }
+        .tt-steps { grid-template-columns: 1fr; }
+        .tt-steps::before { display: none; }
+        .tt-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+
+<main class="tt-home">
+
+    <!-- ================= HERO ================= -->
+    <section class="tt-hero">
+        <span class="tt-orb a"></span>
+        <span class="tt-orb b"></span>
+        <span class="tt-orb c"></span>
+
+        <div class="container position-relative">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="tt-eyebrow mb-3">
+                        <span class="dot"></span> Plataforma para emprendedores
+                    </span>
+                    <h1 class="tt-title mb-3">
+                        Creá tu tienda online<br>
+                        <span class="grad">y vendé por WhatsApp</span>
+                    </h1>
+                    <p class="tt-lead mb-4">
+                        Tutienda te da tu vidriera propia, panel de productos y pedidos.
+                        Sin comisiones, listo en minutos.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <a th:if="${miTienda == null}" class="btn tt-cta-main btn-lg"
+                           th:href="@{/registro-vendedor}">
+                            <i class="bi bi-shop me-1"></i> Crear mi tienda gratis
+                        </a>
+                        <a th:if="${miTienda != null}" class="btn tt-cta-main btn-lg"
+                           th:href="@{/panel}">
+                            Ir a mi panel
+                        </a>
+                        <a class="btn tt-cta-ghost btn-lg" href="#tiendas">Explorar tiendas</a>
+                    </div>
+
+                    <div class="tt-checks">
+                        <span><i class="bi bi-check-circle-fill"></i>Sin tarjeta de crédito</span>
+                        <span><i class="bi bi-check-circle-fill"></i>Sin comisiones por venta</span>
+                        <span><i class="bi bi-check-circle-fill"></i>Tu link propio</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="tt-stage">
+                        <div class="tt-float-card one">
+                            <img class="thumb-img"
+                                 src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80"
+                                 alt="Remera oversize">
+                            <div class="name">Remera oversize</div>
+                            <div class="price">$ 12.500</div>
+                        </div>
+
+                        <div class="tt-float-card two">
+                            <img class="thumb-img"
+                                 src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80"
+                                 alt="Buzo canguro">
+                            <div class="name">Buzo canguro</div>
+                            <div class="price">$ 18.900</div>
+                        </div>
+
+                        <div class="tt-float-card three">
+                            <img class="thumb-img"
+                                 src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=500&q=80"
+                                 alt="Gorra clásica">
+                            <div class="name">Gorra clásica</div>
+                            <div class="price">$ 7.500</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <div class="container">
+        <div class="tt-stats">
+            <div>
+                <div class="num">0%</div>
+                <div class="lbl">comisiones</div>
+            </div>
+            <div>
+                <div class="num">2 min</div>
+                <div class="lbl">para abrirla</div>
+            </div>
+            <div>
+                <div class="num">24/7</div>
+                <div class="lbl">vendiendo online</div>
+            </div>
+            <div>
+                <div class="num" th:text="${tiendas != null ? tiendas.size() : 0}">0</div>
+                <div class="lbl">tiendas activas</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BENTO FEATURES ================= -->
+    <section class="tt-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="tt-kicker mb-2">Todo incluido</span>
+                <h2 class="tt-h2 display-6 mb-2">Lo que necesitás para vender</h2>
+                <p class="tt-sub">Simple, moderno y pensado para emprendedoras y emprendedores que venden desde el celular.</p>
+            </div>
+
+            <div class="bento">
+                <div class="bento-card featured wide">
+                    <div class="ico"><i class="bi bi-cash-coin"></i></div>
+                    <h5>Sin comisiones</h5>
+                    <p>Cobrás directo por WhatsApp o transferencia. No nos llevamos parte de tus ventas.</p>
+                </div>
+                <div class="bento-card small">
+                    <div class="ico i2"><i class="bi bi-palette"></i></div>
+                    <h5>Tu marca</h5>
+                    <p>Color, logo y banner propios.</p>
+                </div>
+                <div class="bento-card small">
+                    <div class="ico i3"><i class="bi bi-shop-window"></i></div>
+                    <h5>Tu link</h5>
+                    <p>Vidriera en <code>/t/tu-tienda</code>.</p>
+                </div>
+                <div class="bento-card small">
+                    <div class="ico i4"><i class="bi bi-box-seam"></i></div>
+                    <h5>Variantes y stock</h5>
+                    <p>Talle, color y stock por producto.</p>
+                </div>
+                <div class="bento-card small">
+                    <div class="ico i5"><i class="bi bi-whatsapp"></i></div>
+                    <h5>Pedidos por WhatsApp</h5>
+                    <p>El aviso te llega al instante.</p>
+                </div>
+                <div class="bento-card small">
+                    <div class="ico i1"><i class="bi bi-graph-up-arrow"></i></div>
+                    <h5>Panel con métricas</h5>
+                    <p>Ventas, pendientes y más.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="tt-section" style="background:#F8FAFC;border-top:1px solid #EEF2F7;border-bottom:1px solid #EEF2F7;">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="tt-kicker mb-2">Empezá hoy</span>
+                <h2 class="tt-h2 display-6 mb-2">Vendé en 3 pasos</h2>
+                <p class="tt-sub">No necesitás saber de tecnología ni pagar nada para arrancar.</p>
+            </div>
+
+            <div class="tt-steps">
+                <div class="step">
+                    <div class="n">1</div>
+                    <h6>Creá tu cuenta</h6>
+                    <p>Registrate en 2 minutos con tu email y el nombre de tu tienda.</p>
+                </div>
+                <div class="step">
+                    <div class="n">2</div>
+                    <h6>Cargá tus productos</h6>
+                    <p>Fotos, precio, talle, color y stock desde un panel simple.</p>
+                </div>
+                <div class="step">
+                    <div class="n">3</div>
+                    <h6>Compartí tu link</h6>
+                    <p>Pegalo en tu bio de Instagram o estado de WhatsApp y empezá a vender.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= TIENDAS ================= -->
+    <section id="tiendas" class="tt-section">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <span class="tt-kicker mb-2">Comunidad</span>
+                    <h2 class="tt-h2 display-6 mb-1">Tiendas en Tutienda</h2>
+                    <p class="text-muted mb-0">Conocé los emprendimientos que ya venden acá.</p>
+                </div>
+                <a class="btn tt-cta-ghost" th:href="@{/planes}">Ver planes</a>
+            </div>
+
+            <div class="row g-3" th:if="${tiendas != null and !tiendas.isEmpty()}">
+                <div class="col-12 col-md-6 col-lg-4" th:each="t : ${tiendas}">
+                    <a class="store-tile" th:href="@{/t/{slug}(slug=${t.slug})}">
+                        <i class="bi bi-arrow-right arrow"></i>
+                        <div class="avatar"
+                             th:style="|background:${t.colorPrimario != null and !t.colorPrimario.isBlank() ? t.colorPrimario : '#6366F1'};|"
+                             th:text="${#strings.toUpperCase(#strings.substring(t.nombre,0,1))}">T</div>
+                        <h6 th:text="${t.nombre}">Tienda</h6>
+                        <div class="desc"
+                             th:text="${t.descripcion != null and !t.descripcion.isBlank() ? t.descripcion : 'Sin descripción'}">Descripción</div>
+                        <span class="slug" th:text="${'/t/' + t.slug}">/t/slug</span>
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${tiendas == null or tiendas.isEmpty()}" class="alert alert-light border">
+                Todavía no hay tiendas publicadas. ¡Podés ser la primera!
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="tt-section" style="background:#F8FAFC;border-top:1px solid #EEF2F7;border-bottom:1px solid #EEF2F7;">
+        <div class="container">
+            <div class="text-center mb-4">
+                <span class="tt-kicker mb-2">Dudas frecuentes</span>
+                <h2 class="tt-h2 display-6">Preguntas frecuentes</h2>
+            </div>
+
+            <div class="faq-wrap">
+                <div class="accordion" id="faq">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#f1">
+                                ¿Es gratis crear mi tienda?
+                            </button>
+                        </h2>
+                        <div id="f1" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">
+                                Sí. Podés crear tu tienda y cargar productos sin costo. No cobramos comisión por tus ventas.
+                                Si querés más productos, podés pasar a un plan superior.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#f2">
+                                ¿Cómo cobro mis ventas?
+                            </button>
+                        </h2>
+                        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">
+                                Tus clientes te pagan por transferencia o tarjeta y coordinás la entrega por WhatsApp.
+                                La plata va directo a vos, Tutienda no se queda con un porcentaje.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#f3">
+                                ¿Puedo tener varios talles y colores?
+                            </button>
+                        </h2>
+                        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">
+                                Sí. Cada producto puede tener varias variantes con su propio stock por talle y color.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#f4">
+                                ¿Mis clientes ven las otras tiendas?
+                            </button>
+                        </h2>
+                        <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq">
+                            <div class="accordion-body">
+                                Cada tienda tiene su propia vidriera pública en <code>/t/tu-tienda</code>.
+                                Además existe un directorio con todas las tiendas activas.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FINAL CTA ================= -->
+    <section class="tt-section" th:if="${miTienda == null}">
+        <div class="container">
+            <div class="tt-band">
+                <div class="row align-items-center g-3 position-relative">
+                    <div class="col-lg-8">
+                        <h3 class="mb-2">¿Listo para abrir tu tienda?</h3>
+                        <p class="mb-0 opacity-75">
+                            Creala gratis, cargá tus productos y compartí tu link. Vos manejás tus ventas.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <a class="btn btn-light btn-lg px-4 fw-bold"
+                               th:href="@{/registro-vendedor}">
+                                <i class="bi bi-shop me-1"></i> Crear mi tienda
+                            </a>
+                            <a class="btn btn-outline-light btn-lg px-4"
+                               th:href="@{/planes}">Ver planes</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
