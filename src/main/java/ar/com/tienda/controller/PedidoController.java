@@ -162,6 +162,9 @@ public class PedidoController {
             ra.addFlashAttribute("error", "No tenés permiso para ver este pedido.");
             return "redirect:/mis-pedidos";
         }
+        if (pedido.getTienda() != null) {
+            model.addAttribute("tiendaActual", pedido.getTienda());
+        }
         model.addAttribute("pedido", pedido);
         model.addAttribute("pagado", Boolean.TRUE.equals(pagado));
         return "pedido-detalle";

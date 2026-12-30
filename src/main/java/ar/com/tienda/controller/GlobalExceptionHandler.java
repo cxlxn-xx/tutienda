@@ -26,4 +26,10 @@ public class GlobalExceptionHandler {
         model.addAttribute("message", "Ocurrió un error inesperado.");
         return "error";
     }
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public String handleFileSize(org.springframework.web.multipart.MaxUploadSizeExceededException ex, Model model) {
+        model.addAttribute("status", 500);
+        model.addAttribute("message", "El archivo es demasiado grande. Máximo 5 MB.");
+        return "error/500";
+    }
 }

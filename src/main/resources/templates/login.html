@@ -6,6 +6,7 @@
 
 <main class="container py-5" style="max-width:480px">
     <h2 class="mb-4">Iniciar sesión</h2>
+
     <div th:if="${loginError != null}" class="alert alert-danger">
         <span th:text="${loginError}">Email o contraseña incorrectos.</span>
     </div>
@@ -16,6 +17,8 @@
     <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
 
     <form th:action="@{/login}" method="post">
+        <input type="hidden" name="next" th:value="${next}">
+
         <div class="mb-3">
             <label class="form-label">Email</label>
             <input type="email" name="username" class="form-control" required
@@ -28,19 +31,15 @@
         </div>
         <button class="btn btn-dark w-100">Ingresar</button>
     </form>
+
+    <p class="mt-3 text-center">
+        ¿No tenés cuenta?
+        <a th:href="${next != null ? '/registro?next=' + next : '/registro'}">Registrate</a>
+    </p>
+
     <p class="text-center mt-2">
         <a th:href="@{/olvide-password}" class="small text-muted">¿Olvidaste tu contraseña?</a>
     </p>
-
-    <p class="mt-3 text-center">
-        ¿No tenés cuenta? <a th:href="@{/registro}">Registrate</a>
-    </p>
-
-     <div class="alert alert-secondary small mt-4">
-        <strong>Usuarios de prueba:</strong><br>
-        Admin → admin@stylehub.com / admin123<br>
-        Cliente → cliente@stylehub.com / cliente123
-   </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

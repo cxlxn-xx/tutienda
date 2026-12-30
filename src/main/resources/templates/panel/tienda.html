@@ -13,10 +13,18 @@
     <div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
+    <!-- Tienda pública + plan -->
     <div class="alert alert-info">
-        <strong>Tu tienda pública:</strong>
+        <strong>Tu tienda pública:</strong><br>
         <a th:href="@{/t/{slug}(slug=${tienda.slug})}" target="_blank"
-           th:text="${'/t/' + tienda.slug}"></a>
+           th:text="${linkTienda != null ? linkTienda : '/t/' + tienda.slug}">
+            https://tutienda.up.railway.app/t/mi-slug
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-dark ms-2"
+                th:attr="data-link=${linkTienda != null ? linkTienda : '/t/' + tienda.slug}"
+                onclick="navigator.clipboard.writeText(this.dataset.link); this.textContent='¡Copiado!';">
+            Copiar link
+        </button>
         <br>
         <strong>Plan:</strong> <span th:text="${tienda.plan}"></span>
         <span th:if="${tienda.vencePlan != null}">
@@ -25,14 +33,19 @@
     </div>
 
     <form th:action="@{/panel/tienda}" method="post">
+
+        <h5 class="mb-3">Datos básicos</h5>
+
         <div class="mb-3">
             <label class="form-label">Nombre de la tienda</label>
             <input name="nombre" class="form-control" required th:value="${tienda.nombre}">
         </div>
+
         <div class="mb-3">
-            <label class="form-label">Descripción</label>
-            <textarea name="descripcion" class="form-control" rows="3"
+            <label class="form-label">Descripción corta</label>
+            <textarea name="descripcion" class="form-control" rows="2"
                       th:text="${tienda.descripcion}"></textarea>
+            <small class="text-muted">Se muestra debajo del nombre en la vidriera.</small>
         </div>
 
         <div class="row g-3 mb-3">
@@ -76,12 +89,87 @@
             <small class="text-muted">Se aplica en botones, precios y detalles de tu vidriera.</small>
         </div>
 
+        <hr class="my-4">
+        <h5 class="mb-3">Información de la tienda</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Sobre nosotros</label>
+            <textarea name="sobreNosotros" class="form-control" rows="4"
+                      placeholder="Contá quién sos, qué vendés, hace cuánto…"
+                      th:text="${tienda.sobreNosotros}"></textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Horario de atención</label>
+                <input name="horarioAtencion" class="form-control"
+                       placeholder="Lun a Vie 9 a 18 h" th:value="${tienda.horarioAtencion}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ubicación</label>
+                <input name="ubicacion" class="form-control"
+                       placeholder="Ciudad / Provincia" th:value="${tienda.ubicacion}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Email de contacto</label>
+                <input type="email" name="emailContacto" class="form-control"
+                       placeholder="hola@mitienda.com" th:value="${tienda.emailContacto}">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Envíos y pagos</label>
+            <textarea name="infoPagoEnvio" class="form-control" rows="3"
+                      placeholder="Ej: Envíos a todo el país en 3 a 5 días. Aceptamos transferencia, MercadoPago y efectivo."
+                      th:text="${tienda.infoPagoEnvio}"></textarea>
+            <small class="text-muted">Se muestra en la sección “Información” de tu vidriera.</small>
+        </div>
+
         <button class="btn btn-dark">Guardar cambios</button>
         <a class="btn btn-outline-secondary" th:href="@{/panel}">Cancelar</a>
     </form>
+
+    <h5 class="mt-4 mb-3">Subir imágenes</h5>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Logo</h6>
+                    <img th:if="${tienda.logoUrl != null and !tienda.logoUrl.isBlank()}"
+                         th:src="${tienda.logoUrl}"
+                         style="width:80px;height:80px;object-fit:cover;border-radius:16px;border:1px solid #e2e8f0"
+                         alt="Logo">
+                    <form th:action="@{/panel/tienda/logo}" method="post"
+                          enctype="multipart/form-data" class="mt-2 d-flex gap-2">
+                        <input type="file" name="archivo" class="form-control form-control-sm"
+                               accept="image/*" required>
+                        <button class="btn btn-sm btn-dark">Subir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Banner de fondo</h6>
+                    <img th:if="${tienda.bannerUrl != null and !tienda.bannerUrl.isBlank()}"
+                         th:src="${tienda.bannerUrl}"
+                         style="width:100%;height:80px;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0"
+                         alt="Banner">
+                    <form th:action="@{/panel/tienda/banner}" method="post"
+                          enctype="multipart/form-data" class="mt-2 d-flex gap-2">
+                        <input type="file" name="archivo" class="form-control form-control-sm"
+                               accept="image/*" required>
+                        <button class="btn btn-sm btn-dark">Subir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
 <script>
     document.querySelectorAll('.preset-color').forEach(btn => {
         btn.addEventListener('click', () => {

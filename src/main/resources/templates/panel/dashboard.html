@@ -15,6 +15,22 @@
         </div>
     </div>
 
+    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <strong>Link de tu tienda:</strong>
+            <a th:href="@{/t/{slug}(slug=${tienda.slug})}" target="_blank"
+               th:text="${linkTienda != null ? linkTienda : '/t/' + tienda.slug}">
+                https://tutienda.up.railway.app/t/mi-slug
+            </a>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm"
+                id="copyLinkBtn"
+                th:attr="data-link=${linkTienda != null ? linkTienda : '/t/' + tienda.slug}"
+                onclick="copiarLink(this)">
+            <i class="bi bi-clipboard"></i> Copiar link
+        </button>
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card text-bg-light h-100"><div class="card-body">
@@ -84,5 +100,16 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    function copiarLink(btn) {
+        const link = btn.dataset.link;
+        navigator.clipboard.writeText(link).then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check2"></i> ¡Copiado!';
+            setTimeout(() => { btn.innerHTML = original; }, 2000);
+        });
+    }
+</script>
 </body>
 </html>

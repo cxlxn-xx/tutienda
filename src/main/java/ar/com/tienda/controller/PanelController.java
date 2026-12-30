@@ -14,7 +14,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import org.springframework.beans.factory.annotation.Value;
 import java.util.List;
 
 @Controller
@@ -28,7 +28,8 @@ public class PanelController {
     private final TiendaService tiendaService;
     private final UsuarioService usuarioService;
     private final FileStorageService fileStorage;
-
+    @Value("${app.url.base:http://localhost:8080}")
+    private String appUrlBase;
     private Tienda miTienda(Authentication auth) {
         Usuario u = usuarioService.porEmail(auth.getName()).orElseThrow();
         return tiendaService.porDueno(u.getId());
@@ -58,6 +59,7 @@ public class PanelController {
         model.addAttribute("ingresos", pedidoService.calcularIngresosDeTienda(tienda.getId()));
         model.addAttribute("ultimosPedidos",
                 pedidoService.listarPorTienda(tienda.getId()).stream().limit(5).toList());
+        model.addAttribute("linkTienda", appUrlBase + "/t/" + tienda.getSlug());
         return "panel/dashboard";
     }
 
@@ -111,6 +113,7 @@ public class PanelController {
     @PostMapping("/productos")
     public String guardarProducto(@Valid @ModelAttribute("form") ProductoForm form,
                                   BindingResult result,
+                                  @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
                                   Authentication auth,
                                   Model model,
                                   RedirectAttributes ra) {
@@ -122,6 +125,21 @@ public class PanelController {
             } catch (IllegalStateException e) {
                 ra.addFlashAttribute("error", e.getMessage());
                 return "redirect:/planes";
+            }
+        }
+
+        // Si subieron archivo, usarlo; si no, mantener la URL del campo de texto
+        String imagenUrlFinal = form.getImagenUrl();
+        if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+            try {
+                String url = fileStorage.guardar(imagenArchivo);
+                if (url != null) {
+                    imagenUrlFinal = url;
+                    form.setImagenUrl(url); // para que se conserve si hay errores de validación
+                }
+            } catch (Exception e) {
+                result.rejectValue("imagenUrl", "error.form",
+                        "No se pudo subir la imagen: " + e.getMessage());
             }
         }
 
@@ -145,7 +163,7 @@ public class PanelController {
         producto.setNombre(form.getNombre());
         producto.setDescripcion(form.getDescripcion());
         producto.setPrecio(form.getPrecio());
-        producto.setImagenUrl(form.getImagenUrl());
+        producto.setImagenUrl(imagenUrlFinal);
 
         Categoria c = new Categoria();
         c.setId(form.getCategoriaId());
@@ -222,9 +240,11 @@ public class PanelController {
     // ---------- Datos de la tienda ----------
 
     @GetMapping("/tienda")
+
     public String editarTienda(Authentication auth, Model model) {
         Tienda tienda = miTienda(auth);
         model.addAttribute("tienda", tienda);
+        model.addAttribute("linkTienda", appUrlBase + "/t/" + tienda.getSlug());
         return "panel/tienda";
     }
 
@@ -236,6 +256,11 @@ public class PanelController {
                                 @RequestParam(required = false) String logoUrl,
                                 @RequestParam(required = false) String bannerUrl,
                                 @RequestParam(required = false) String colorPrimario,
+                                @RequestParam(required = false) String sobreNosotros,
+                                @RequestParam(required = false) String horarioAtencion,
+                                @RequestParam(required = false) String ubicacion,
+                                @RequestParam(required = false) String emailContacto,
+                                @RequestParam(required = false) String infoPagoEnvio,
                                 Authentication auth,
                                 RedirectAttributes ra) {
         Tienda tienda = miTienda(auth);
@@ -248,6 +273,11 @@ public class PanelController {
         if (colorPrimario != null && colorPrimario.matches("^#[0-9a-fA-F]{6}$")) {
             tienda.setColorPrimario(colorPrimario);
         }
+        tienda.setSobreNosotros(sobreNosotros);
+        tienda.setHorarioAtencion(horarioAtencion);
+        tienda.setUbicacion(ubicacion);
+        tienda.setEmailContacto(emailContacto);
+        tienda.setInfoPagoEnvio(infoPagoEnvio);
         tiendaService.guardar(tienda);
         ra.addFlashAttribute("ok", "Datos de la tienda actualizados.");
         return "redirect:/panel/tienda";

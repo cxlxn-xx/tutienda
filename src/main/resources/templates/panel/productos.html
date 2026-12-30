@@ -30,8 +30,11 @@
         <tbody>
         <tr th:each="p : ${productos}">
             <td th:text="${p.id}"></td>
-            <td><img th:src="${p.imagenUrl}" width="40" height="50"
-                     style="object-fit:cover" alt=""></td>
+            <td>
+                <img th:if="${p.imagenUrl != null and !p.imagenUrl.isBlank()}"
+                     th:src="${p.imagenUrl}" width="40" height="50"
+                     style="object-fit:cover" alt="">
+            </td>
             <td th:text="${p.nombre}"></td>
             <td th:text="${p.categoria != null ? p.categoria.nombre : 'Sin categoría'}"></td>
             <td>

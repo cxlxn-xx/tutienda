@@ -145,7 +145,7 @@ public class TiendaPedidoController {
         }
 
         carritoService.getCarrito(session, slug).vaciar();
-        return "redirect:/pedido/" + id + "?pagado=true";
+        return "redirect:/t/" + slug + "/pedido/" + id + "?pagado=true";
     }
 
     @PostMapping("/checkout/pago/{id}/cancelar")
@@ -171,7 +171,27 @@ public class TiendaPedidoController {
         }
         return "redirect:/mis-pedidos";
     }
+    @GetMapping("/pedido/{id}")
+    public String verPedido(@PathVariable String slug, @PathVariable Long id,
+                            @RequestParam(required = false) Boolean pagado,
+                            Authentication auth, Model model, RedirectAttributes ra) {
+        Tienda tienda = tiendaService.porSlug(slug);
+        Pedido pedido = pedidoService.obtener(id);
 
+        if (pedido.getTienda() == null || !pedido.getTienda().getId().equals(tienda.getId())) {
+            ra.addFlashAttribute("error", "Pedido inexistente en esta tienda.");
+            return "redirect:/t/" + slug;
+        }
+        if (!esPropietarioOAdmin(pedido, auth)) {
+            ra.addFlashAttribute("error", "No tenés permiso para ver este pedido.");
+            return "redirect:/mis-pedidos";
+        }
+
+        model.addAttribute("tiendaActual", tienda);
+        model.addAttribute("pedido", pedido);
+        model.addAttribute("pagado", Boolean.TRUE.equals(pagado));
+        return "pedido-detalle";
+    }
     private boolean esPropietarioOAdmin(Pedido pedido, Authentication auth) {
         Usuario actual = usuarioService.porEmail(auth.getName()).orElseThrow();
         if (actual.getRol() == Rol.ADMIN) return true;

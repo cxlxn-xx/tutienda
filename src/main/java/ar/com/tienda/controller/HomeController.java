@@ -5,11 +5,13 @@ import ar.com.tienda.modelo.Usuario;
 import ar.com.tienda.service.ProductoService;
 import ar.com.tienda.service.TiendaService;
 import ar.com.tienda.service.UsuarioService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
@@ -33,12 +35,14 @@ public class HomeController {
     }
 
     @GetMapping("/login")
-    public String login(jakarta.servlet.http.HttpSession session, org.springframework.ui.Model model) {
+    public String login(HttpSession session, Model model,
+                        @RequestParam(required = false) String next) {
         Object msg = session.getAttribute("LOGIN_ERROR_MSG");
         if (msg != null) {
             model.addAttribute("loginError", msg.toString());
             session.removeAttribute("LOGIN_ERROR_MSG");
         }
+        model.addAttribute("next", next);
         return "login";
     }
 }

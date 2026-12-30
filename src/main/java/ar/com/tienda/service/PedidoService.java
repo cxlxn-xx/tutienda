@@ -63,7 +63,9 @@ public class PedidoService {
             total = total.add(d.getSubtotal());
         }
         pedido.setTotal(total);
-        return pedidoRepository.save(pedido);
+        Pedido saved = pedidoRepository.save(pedido);
+        notificacion.nuevoPedido(saved);
+        return saved;
     }
 
     @Transactional

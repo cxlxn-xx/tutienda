@@ -10,7 +10,14 @@
     </div>
     <div th:if="${pedido.estado.name() == 'PENDIENTE'}" class="alert alert-warning">
         Este pedido está pendiente de pago.
-        <a th:href="@{/checkout/pago/{id}(id=${pedido.id})}">Completar pago →</a>
+        <a th:if="${tiendaActual != null}"
+           th:href="@{/t/{slug}/checkout/pago/{id}(slug=${tiendaActual.slug}, id=${pedido.id})}">
+            Completar pago →
+        </a>
+        <a th:if="${tiendaActual == null}"
+           th:href="@{/checkout/pago/{id}(id=${pedido.id})}">
+            Completar pago →
+        </a>
     </div>
 
     <h2 class="mb-3">Pedido #<span th:text="${pedido.id}"></span></h2>
@@ -45,7 +52,12 @@
         </tfoot>
     </table>
 
-    <a class="btn btn-dark" th:href="@{/catalogo}">Seguir comprando</a>
+    <a class="btn btn-dark"
+       th:if="${tiendaActual != null}"
+       th:href="@{/t/{slug}(slug=${tiendaActual.slug})}">Seguir comprando</a>
+    <a class="btn btn-dark"
+       th:if="${tiendaActual == null}"
+       th:href="@{/}">Volver al inicio</a>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

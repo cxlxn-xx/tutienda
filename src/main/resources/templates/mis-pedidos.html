@@ -60,7 +60,10 @@
                     <div class="d-flex gap-2">
                         <a class="btn btn-sm btn-outline-dark"
                            th:href="@{/pedido/{id}(id=${p.id})}">Ver detalle</a>
-                        <a th:if="${p.estado.name() == 'PENDIENTE'}"
+                        <a th:if="${p.estado.name() == 'PENDIENTE' and p.tienda != null}"
+                           class="btn btn-sm btn-success"
+                           th:href="@{/t/{slug}/checkout/pago/{id}(slug=${p.tienda.slug}, id=${p.id})}">Completar pago</a>
+                        <a th:if="${p.estado.name() == 'PENDIENTE' and p.tienda == null}"
                            class="btn btn-sm btn-success"
                            th:href="@{/checkout/pago/{id}(id=${p.id})}">Completar pago</a>
                     </div>

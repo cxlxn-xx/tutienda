@@ -37,6 +37,20 @@ public class Tienda {
 
     @Column(length = 100)
     private String instagram;
+    @Column(name = "sobre_nosotros", length = 2000)
+    private String sobreNosotros;
+
+    @Column(name = "horario_atencion", length = 200)
+    private String horarioAtencion;
+
+    @Column(name = "ubicacion", length = 200)
+    private String ubicacion;
+
+    @Column(name = "email_contacto", length = 150)
+    private String emailContacto;
+
+    @Column(name = "info_pago_envio", length = 1500)
+    private String infoPagoEnvio;
 
     @Column(name = "color_primario", length = 20)
     private String colorPrimario = "#212529";
